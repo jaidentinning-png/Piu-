@@ -8,6 +8,14 @@ button{font:inherit;font-weight:700;border:0;border-radius:4px;padding:9px 18px;
 input,textarea,select{box-sizing:border-box;width:100%;font:inherit;background:#04101f;color:inherit;border:1px solid #1d4266;padding:9px;margin:4px 0 12px}
 section{border-top:1px solid #1d4266;padding:18px 0}p{white-space:pre-wrap;overflow-wrap:anywhere}
 </style></head><body>
-<nav><img src="logo.gif" alt="PIU"><a href="#home">Home</a><a href="#apply">Apply</a><a href="#dash">Dashboard</a><a id="join">Discord</a><button id="auth">Log in with Discord</button></nav>
+<nav><img src="logo.gif" alt="PIU"><a href="#home">Home</a><a href="#apply">Apply</a><a href="#dash">Dashboard</a><a id="join">Discord</a><button id="auth" hidden>Log in with Discord</button></nav>
 <main id="app"></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
+<script>
+function showLogin() {
+  document.getElementById("auth").hidden = !["#apply", "#dash"].includes(location.hash);
+}
+addEventListener("hashchange", showLogin);
+showLogin();
+</script>
+</body></html>
