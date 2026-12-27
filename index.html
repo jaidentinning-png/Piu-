@@ -1,21 +1,52 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Infinite | Uncopylocked</title><link rel="icon" href="logo.gif">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;700;900&family=Rubik+Glitch&display=swap">
 <style>
-body{margin:0;background:#010810;color:#e6f4ff;font:16px/1.5 Chivo,system-ui,sans-serif}
-nav{display:flex;flex-wrap:wrap;gap:20px;align-items:center;padding:14px 5vw}nav img{width:48px;border-radius:10px;margin-right:auto}
-a{color:#7eeaff}main{max-width:900px;margin:auto;padding:24px 5vw}
-.hero{min-height:60vh;background:url(bg.png) center/contain no-repeat;display:flex;align-items:end;justify-content:center;text-align:center}
-button{font:inherit;font-weight:700;border:0;border-radius:4px;padding:9px 18px;background:#19d9f5;color:#04121f;cursor:pointer;margin:4px 8px 4px 0}
-input,textarea,select{box-sizing:border-box;width:100%;font:inherit;background:#04101f;color:inherit;border:1px solid #1d4266;padding:9px;margin:4px 0 12px}
-section{border-top:1px solid #1d4266;padding:18px 0}p{white-space:pre-wrap;overflow-wrap:anywhere}
+*{box-sizing:border-box}
+body{margin:0;background:#010810;color:#e6f4ff;font:16px/1.55 Chivo,system-ui,sans-serif}
+a{color:#7eeaff}
+nav{display:flex;align-items:center;gap:18px;padding:12px 5vw;border-bottom:1px solid #0f2b47}
+nav img{width:44px;border-radius:10px;margin-right:auto}
+nav a{text-decoration:none;color:#e6f4ff;font-weight:700;font-size:15px}
+#auth{position:fixed;right:16px;bottom:16px;z-index:2}
+.banner{display:block;width:100%;max-width:1200px;margin:auto;-webkit-mask-image:linear-gradient(transparent,#000 18%,#000 75%,transparent);mask-image:linear-gradient(transparent,#000 18%,#000 75%,transparent)}
+.wrap{max-width:760px;margin:auto;padding:0 6vw 90px}
+h1,h2{font-family:'Rubik Glitch',system-ui;font-weight:400;line-height:1.15}
+h1{font-size:clamp(34px,8vw,60px);margin:8px 0 14px;color:#6fc4ff;text-shadow:3px 0 #1640c8}
+h2{font-size:26px;margin:0 0 6px}
+.big{display:block;text-align:center;text-decoration:none;font-weight:900;padding:15px;border-radius:6px;background:#19d9f5;color:#04121f;margin:22px 0 40px}
+.row{padding:22px 0;border-top:1px solid #14385c}
+.row p{margin:0 0 8px;color:#a9cbe6}
+main{max-width:760px;margin:auto;padding:12px 6vw 90px}
+button{font:inherit;font-weight:700;border:0;border-radius:6px;padding:11px 18px;background:#19d9f5;color:#04121f;margin:4px 8px 4px 0}
+input,textarea,select{display:block;width:100%;font:inherit;background:#061a2e;color:inherit;border:1px solid #1d4266;border-radius:6px;padding:11px;margin:6px 0 14px}
+textarea{min-height:100px}
+section{border-top:1px solid #14385c;padding:18px 0}
+p{white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}
 </style></head><body>
-<nav><img src="logo.gif" alt="PIU"><a href="#home">Home</a><a href="#apply">Apply</a><a href="#dash">Dashboard</a><a id="join">Discord</a><button id="auth" hidden>Log in with Discord</button></nav>
+<nav><img src="logo.gif" alt="PIU"><a href="#home">Home</a><a href="#apply">Apply</a><a href="#dash">Staff</a><a id="join" href="https://discord.gg/piu">Discord</a></nav>
+<div id="home">
+<img class="banner" src="bg.png" alt="Project Infinite Uncopylocked">
+<div class="wrap">
+<h1>Studio files for everybody</h1>
+<div>Uncopylocked Roblox files and an active community to build with.</div>
+<a class="big" href="https://discord.gg/piu">Join the Discord</a>
+<div class="row"><h2>Get files</h2><p>Every file is shared inside our server.</p><a href="https://discord.gg/piu">Open Discord</a></div>
+<div class="row"><h2>Join the team</h2><p>See which staff positions are open.</p><a href="#apply">View applications</a></div>
+<div class="row"><h2>Need help?</h2><p>Open a ticket in the server and staff will reply there.</p><a href="https://discord.gg/piu">Go to support</a></div>
+</div></div>
 <main id="app"></main>
+<button id="auth" hidden>Log in with Discord</button>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
 <script>
-function showLogin() {
-  document.getElementById("auth").hidden = !["#apply", "#dash"].includes(location.hash);
+function show() {
+  const inner = ["#apply", "#dash"].includes(location.hash);
+  document.getElementById("home").hidden = inner;
+  document.getElementById("app").hidden = !inner;
+  document.getElementById("auth").hidden = !inner;
+  scrollTo(0, 0);
 }
-addEventListener("hashchange", showLogin);
-showLogin();
+addEventListener("hashchange", show);
+show();
 </script>
 </body></html>
