@@ -1,84 +1,19 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Infinite | Uncopylocked</title><link rel="icon" href="logo.gif">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>YungButStacking | Uncopylocked</title>
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:#02060c;color:#eef7ff;font:16px/1.6 Sora,system-ui,sans-serif;overflow-x:hidden}
-a{color:#69d8ff;text-decoration:none}
-header{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;align-items:center;padding:10px 5vw;background:#02060cf2}
-header img{width:42px;height:42px;border-radius:12px;display:block}
-nav{display:flex;gap:24px}nav a{color:#eef7ff;font-weight:600;font-size:14px}
-#menu{display:none}
-h1{font-size:clamp(38px,9vw,88px);line-height:1.02;letter-spacing:-.03em;margin:0 0 18px;font-weight:800}
-h2{font-size:clamp(26px,5vw,40px);line-height:1.15;margin:0 0 16px}
-.page{max-width:1100px;margin:auto;padding:48px 6vw}
-.hero{text-align:center;padding-top:16px}.hero p{color:#a7c4da;max-width:520px;margin:0 auto 26px}
-.btn,button{display:inline-block;font:600 15px Sora,system-ui,sans-serif;border:0;border-radius:40px;padding:13px 24px;margin:4px;background:#eef7ff;color:#02060c;cursor:pointer}
-.btn.alt{background:#0d2a45;color:#eef7ff}
-.art{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;margin-top:40px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}
-.card{background:#081522;border-radius:18px;padding:22px}.card img{width:100%;border-radius:12px}.card h3{margin:6px 0}.card p{color:#a7c4da}
-footer{text-align:center;padding:40px 6vw;color:#7d9ab2;border-top:1px solid #10263b}footer img{width:54px;border-radius:14px}
-input,textarea,select{display:block;width:100%;font:16px Sora,system-ui,sans-serif;background:#081522;color:inherit;border:1px solid #1d4266;border-radius:10px;padding:12px;margin:6px 0 16px}
-textarea{min-height:100px}section{border-top:1px solid #10263b;padding:20px 0}p{overflow-wrap:anywhere}#app p{white-space:pre-wrap}
-@media(max-width:700px){#menu{display:block}nav{display:none;width:100%;flex-direction:column;gap:0}nav.open{display:flex}nav a{padding:13px 0;font-size:18px}}
+body{margin:0;background:#0b0612;color:#f4eeff;font:16px/1.6 system-ui,sans-serif}
+a{color:#b57bff;text-decoration:none}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:14px 5vw;border-bottom:1px solid #2c1d42}
+header b{margin-right:auto;font-size:20px}header a{color:#f4eeff;font-weight:600}
+main{max-width:720px;margin:auto;padding:28px 6vw}h1{font-size:44px;margin:0}
+button{font:600 15px system-ui,sans-serif;border:0;border-radius:8px;padding:11px 18px;margin:4px;background:#b57bff;color:#12041f;cursor:pointer}
+input,textarea,select{display:block;width:100%;font:16px system-ui,sans-serif;background:#160c24;color:inherit;border:1px solid #3a2755;border-radius:8px;padding:11px;margin:6px 0 14px}
+textarea{min-height:100px}p{overflow-wrap:anywhere}#app p{white-space:pre-wrap}
+footer{text-align:center;padding:30px 6vw;color:#a995c4;font-size:14px}
 </style></head><body>
-<header><a href="#home" style="margin-right:auto"><img src="logo.gif" alt="PIU home"></a><button id="menu">Menu</button>
-<nav id="nav"><a href="#home">Home</a><a href="#showcase">Showcase</a><a href="#team">Team</a><a href="#partners">Partners</a><a href="#apply">Apply</a><a href="#contact">Contact</a><a href="#dash">Staff</a><a id="join" href="https://discord.gg/piu">Discord</a></nav></header>
-
-<div class="page" data-page="home">
-<div class="hero"><h1>Build your next Roblox game here</h1><p>Uncopylocked Studio files and an active community for everybody who needs them.</p>
-<a class="btn" href="https://discord.gg/piu">Join the Discord</a><a class="btn alt" href="#showcase">See the showcase</a><p id="count"></p></div>
-<img class="art" src="bg.png" alt="Project Infinite Uncopylocked">
-<div class="grid" style="margin-top:56px">
-<div class="card"><h3>Studio files</h3><p>Shared inside our Discord server.</p></div>
-<div class="card"><h3>Community</h3><p>Ask questions, show your builds and meet other developers.</p></div>
-<div class="card"><h3>Join the team</h3><p>Help run the server.</p><a href="#apply">View applications</a></div></div></div>
-
-<div class="page" data-page="showcase"><h2>Showcase</h2><div class="grid" id="showcase"></div></div>
-<div class="page" data-page="team"><h2>Our team</h2><div class="grid" id="team"></div></div>
-<div class="page" data-page="partners"><h2>Partners</h2><div class="grid" id="partners"></div></div>
-<div class="page" data-page="contact"><h2>Contact us</h2><p>For support, reports, takedown requests or partnerships, open a ticket in our Discord.</p><a class="btn" href="https://discord.gg/piu">Open Discord</a></div>
-
-<main id="app" class="page" hidden></main>
+<header><b>YungButStacking</b><a href="#home">Sites</a><a href="#apply">Apply</a><a href="#dash">Staff</a><a id="join" href="https://discord.gg/yungbutstacking">Discord</a></header>
+<main id="app"></main>
 <div style="text-align:center"><button id="auth" hidden>Log in with Discord</button></div>
-<footer><img src="logo.gif" alt=""><p>Project Infinite | Uncopylocked<br><a href="https://discord.gg/piu">discord.gg/piu</a></p></footer>
-
-<script>
-// Each entry: ["Name", "Description", "picture.png or empty"],
-const content = {
-  showcase: [
-    // ["Game name", "Short description and creator credit", "game1.png"],
-  ],
-  team: [
-    ["Jai", "Owner", ""],
-    ["Jpk", "Co-Owner", ""],
-    ["Vortex", "Assistant Owner", ""],
-  ],
-  partners: [
-    // ["Server name", "What they do", ""],
-  ]
-};
-for (const [id, list] of Object.entries(content)) {
-  document.getElementById(id).innerHTML = list.map(([name, text, img]) =>
-    `<div class="card">${img ? `<img src="${img}" alt="">` : ""}<h3>${name}</h3><p>${text}</p></div>`).join("")
-    || `<div class="card"><p>Coming soon.</p></div>`;
-}
-const nav = document.getElementById("nav");
-document.getElementById("menu").onclick = () => nav.classList.toggle("open");
-function show() {
-  const page = (location.hash.slice(1) || "home").split("-")[0];
-  const inner = page === "apply" || page === "dash";
-  document.querySelectorAll("[data-page]").forEach(p => p.hidden = p.dataset.page !== page);
-  document.getElementById("app").hidden = !inner;
-  document.getElementById("auth").hidden = !inner;
-  nav.classList.remove("open");
-  scrollTo(0, 0);
-}
-addEventListener("hashchange", show);
-show();
-fetch("https://discord.com/api/v9/invites/piu?with_counts=true").then(r => r.json()).then(d => {
-  if (d.approximate_member_count) document.getElementById("count").textContent = d.approximate_member_count + " members";
-}).catch(() => {});
-</script>
+<footer>Not financial advice. Crypto is risky and you can lose your money. Check a site's age rules and whether it's allowed where you live.</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
 </body></html>
