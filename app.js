@@ -2,23 +2,23 @@ const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let user;
-$("#join").href = INVITE;
-const login = () => db.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin } });
+$("#join").href = "https://discord.gg/yungbutstacking";
+const login = () => { localStorage.setItem("after", location.hash); return db.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin } }); };
 $("#auth").onclick = async () => { if (!user) return login(); await db.auth.signOut(); location.reload(); };
 async function run(q, msg) { const { data, error } = await q; if (error) { alert(error.message); throw error; } if (msg) alert(msg); return data; }
 const options = (list, kind) => list.filter(p => p.kind === kind).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
 
 
 document.head.insertAdjacentHTML("beforeend", `<style>
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;margin-bottom:20px;border-bottom:1px solid #10263b}
-.tabs a{white-space:nowrap;padding:9px 16px;border-radius:30px;background:#081522;color:#eef7ff;font-size:14px}
-.tabs a.on{background:#19d9f5;color:#02060c;font-weight:600}
-.box{display:block;background:#081522;border:1px solid #12304d;border-radius:16px;padding:18px;margin-bottom:14px;color:#eef7ff}
-.box h3{margin:0 0 4px}.muted{color:#8fafc9;font-size:14px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;margin-bottom:20px;border-bottom:1px solid #2c1d42}
+.tabs a{white-space:nowrap;padding:9px 16px;border-radius:30px;background:#160c24;color:#f4eeff;font-size:14px}
+.tabs a.on{background:#b57bff;color:#02060c;font-weight:600}
+.box{display:block;background:#160c24;border:1px solid #2c1d42;border-radius:16px;padding:18px;margin-bottom:14px;color:#f4eeff}
+.box h3{margin:0 0 4px}.muted{color:#a995c4;font-size:14px}
 .stats{display:flex;gap:28px;margin-top:12px}.stats b{display:block;font-size:24px}
 .pill{float:right;font-size:12px;padding:3px 10px;border-radius:20px;background:#12402a;color:#8ff0b4}
 .pill.away{background:#3d3313;color:#ffe08a}.pill.off{background:#451a1f;color:#ffabb2}
-.bar{height:6px;background:#12304d;border-radius:6px;margin-top:12px}.bar i{display:block;height:100%;border-radius:6px;background:#19d9f5}
+.bar{height:6px;background:#2c1d42;border-radius:6px;margin-top:12px}.bar i{display:block;height:100%;border-radius:6px;background:#b57bff}
 </style>`);
 
 const lines = id => $(id).value.split("\n").map(s => s.trim()).filter(Boolean);
@@ -28,13 +28,76 @@ const send = (type, data) => run(db.from("jobs").insert({ type, channel_id: $("#
 
 async function render() {
   const [page, sub] = (location.hash.slice(1) || "home").split("-"), el = $("#app");
-  const inner = page === "apply" || page === "dash";
-  el.hidden = !inner;
+  const inner = ["apply", "dash", "verify"].includes(page);
   $("#auth").hidden = !inner;
-  if (!inner) return;
+  if (!inner) return home(el);
   el.innerHTML = "<p>Loading...</p>";
+  if (page === "verify") return verify(el);
   if (!user) return el.innerHTML = "<h2>Log in with Discord to continue</h2>";
   return page === "apply" ? apply(el, sub) : dash(el, sub || "review");
+}
+
+async function getSections() {
+  const { data, error } = await db.from("sections").select("*,links(*)").order("id").order("id", { referencedTable: "links" });
+  if (error) console.error(error.message);
+  return data || [];
+}
+async function home(el) {
+  const list = await getSections();
+  if (location.hash && location.hash !== "#home") return;
+  el.innerHTML = `<img src="bg.png" alt="YungButStacking | Uncopylocked" style="width:100%;border-radius:12px"><h1>YungButStacking</h1><p>Crypto sites picked by our community.</p>` +
+    (list.map(s => `<h2>${esc(s.title)}</h2>` + s.links.map(l => `<a class="box" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><h3>${esc(l.name)}</h3><span class="muted">${esc(l.note)}</span></a>`).join("")).join("") || "<p>Nothing listed yet.</p>");
+}
+async function editSite(view) {
+  const list = await getSections();
+  view.innerHTML = `<h2>Website sections</h2>New section name<input id="st"><button id="sa">Add section</button>` +
+    list.map(s => `<div class="box"><h3>${esc(s.title)}</h3>${s.links.map(l => `<p>${esc(l.name)} <button data-dl="${l.id}">Remove</button></p>`).join("")}<input data-n="${s.id}" placeholder="Site name"><input data-u="${s.id}" placeholder="https://..."><input data-t="${s.id}" placeholder="Short description"><button data-add="${s.id}">Add link</button><button data-rn="${s.id}">Rename</button><button data-ds="${s.id}">Delete section</button></div>`).join("");
+  const on = (attr, fn) => view.querySelectorAll(`[data-${attr}]`).forEach(b => b.onclick = async () => { if (await fn(b.getAttribute(`data-${attr}`)) !== false) render(); });
+  const val = (a, id) => view.querySelector(`[data-${a}="${id}"]`).value.trim();
+  $("#sa").onclick = async () => { if (!$("#st").value.trim()) return; await run(db.from("sections").insert({ title: $("#st").value.trim() })); render(); };
+  on("add", async id => {
+    if (!val("n", id) || !val("u", id).startsWith("https://")) { alert("Add a name and a link starting with https://"); return false; }
+    await run(db.from("links").insert({ section_id: id, name: val("n", id), url: val("u", id), note: val("t", id) }));
+  });
+  on("dl", async id => { await run(db.from("links").delete().eq("id", id)); });
+  on("rn", async id => { const title = prompt("New section name"); if (!title) return false; await run(db.from("sections").update({ title }).eq("id", id)); });
+  on("ds", async id => { if (!confirm("Delete this section and its links?")) return false; await run(db.from("sections").delete().eq("id", id)); });
+}
+
+// Hidden page: reached only from the Verify button in Discord
+async function verify(el) {
+  if (!user) {
+    el.innerHTML = '<h2>Step 1: verify your Discord</h2><button id="dl">Log in with Discord</button>';
+    return $("#dl").onclick = login;
+  }
+  const row = (await run(db.from("verifications").select("*")))[0];
+  if (location.hash !== "#verify") return;
+  if (row?.status === "done") return el.innerHTML = `<h2>You're verified</h2><p>Linked to ${esc(row.roblox_name)}. You can go back to Discord.</p>`;
+  if (row?.status === "check") {
+    el.innerHTML = "<h2>Verifying...</h2><p>Checking your account. This takes a few seconds.</p>";
+    return setTimeout(() => location.hash === "#verify" && verify(el), 2500);
+  }
+  if (!row || el.dataset.change) {
+    delete el.dataset.change;
+    el.innerHTML = '<h2>Step 2: your Roblox account</h2>Roblox username<input id="rn" maxlength="20"><button id="next">Next</button>';
+    return $("#next").onclick = async () => { await run(db.rpc("start_verify", { name: $("#rn").value.trim() })); verify(el); };
+  }
+  el.innerHTML = `<h2>Step 2: prove it's yours</h2><p>Put these words in the About section of <b>${esc(row.roblox_name)}</b> on Roblox and save:</p><div class="box"><b>${esc(row.code)}</b></div><p>Step 3: show you're not a bot.</p><div id="cap"></div><button id="go">Verify me</button><button id="change">Change username</button>${row.message ? `<p>${esc(row.message)}</p>` : ""}`;
+  let token = "";
+  const draw = () => window.turnstile.render("#cap", { sitekey: TURNSTILE_KEY, theme: "dark", callback: t => token = t });
+  if (window.turnstile) draw();
+  else {
+    const tag = document.createElement("script");
+    tag.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    tag.onload = draw;
+    document.body.append(tag);
+  }
+  $("#go").onclick = async () => {
+    if (!token) return alert("Finish the captcha first.");
+    await run(db.rpc("check_verify", { captcha: token }));
+    verify(el);
+  };
+  $("#change").onclick = () => { el.dataset.change = "1"; verify(el); };
 }
 
 async function apply(el, id) {
@@ -63,13 +126,35 @@ async function dash(el, tab) {
   if (!staff.length) return el.innerHTML = "<h2>Staff only</h2>";
   const me = user.identities.find(i => i.provider === "discord").identity_data.provider_id;
   const boss = staff.find(s => s.discord_id === me)?.manager;
-  const tabs = { review: "Review", activity: "Activity", ...(boss && { tickets: "Tickets", embeds: "Embeds", applications: "Applications", reviver: "Chat reviver" }) };
+  const tabs = { review: "Review", activity: "Activity", ...(boss && { tickets: "Tickets", embeds: "Embeds", applications: "Applications", reviver: "Chat reviver", setup: "Setup", site: "Website" }) };
   if (!tabs[tab]) tab = "review";
   el.innerHTML = `<div class="tabs">${Object.entries(tabs).map(([k, v]) => `<a href="#dash-${k}" class="${k === tab ? "on" : ""}">${v}</a>`).join("")}</div><div id="view"></div>`;
   const view = $("#view");
   const places = boss ? await run(db.from("places").select("*")) : [];
   const ch = `Channel<select id="ch">${options(places, "channel")}</select>`;
 
+  if (tab === "site") await editSite(view);
+  if (tab === "setup") {
+    const rows = await run(db.from("settings").select("*").in("key", ["security", "log", "welcome"]));
+    const get = k => rows.find(r => r.key === k)?.data || {};
+    const sec = get("security"), roles = '<option value="">None</option>' + options(places, "role"), chans = '<option value="">None</option>' + options(places, "channel");
+    view.innerHTML = `<h2>Setup</h2>Verified role<select id="vr">${roles}</select>Unverified role (optional)<select id="ur">${roles}</select>Log channel<select id="lc">${chans}</select>Welcome channel<select id="wc">${chans}</select>Welcome message, use {user}<textarea id="wt">${esc(get("welcome").text)}</textarea>Raid protection<select id="ro"><option value="on">On</option><option value="off">Off</option></select>Joins within 10 seconds that count as a raid<input id="rj" type="number" min="3" value="${esc(sec.joins || 8)}"><button id="save">Save setup</button>
+<h2>Verification</h2>Channel for the verify panel<select id="ch">${options(places, "channel")}</select><button id="old">1. Verify existing members</button><button id="panel">2. Send verify panel</button>`;
+    $("#vr").value = sec.verified || "";
+    $("#ur").value = sec.unverified || "";
+    $("#lc").value = get("log").id || "";
+    $("#wc").value = get("welcome").id || "";
+    $("#ro").value = sec.raid === false ? "off" : "on";
+    $("#save").onclick = () => {
+      if ($("#vr").value && $("#vr").value === $("#ur").value) return alert("Pick two different roles.");
+      const list = [{ key: "security", data: { verified: $("#vr").value, unverified: $("#ur").value, raid: $("#ro").value === "on", joins: +$("#rj").value } }];
+      list.push({ key: "log", data: $("#lc").value ? { id: $("#lc").value } : {} });
+      list.push({ key: "welcome", data: $("#wc").value && $("#wt").value ? { id: $("#wc").value, text: $("#wt").value } : {} });
+      return run(db.from("settings").upsert(list), "Saved.");
+    };
+    $("#old").onclick = () => confirm("Give the saved Verified role to everyone in the server?") && send("grandfather", {});
+    $("#panel").onclick = () => send("verifypanel", {});
+  }
   if (tab === "review") {
     const list = await run(db.from("apps").select("*,forms(title)").eq("status", "pending").order("id"));
     view.innerHTML = list.map(a => `<details class="box"><summary><b>${esc(a.forms?.title)}</b> from ${esc(a.discord_id)}</summary>${a.answers.map(x => `<p><b>${esc(x.q)}</b>\n${esc(x.a)}</p>`).join("")}<button data-id="${a.id}" data-v="accepted">Accept</button><button data-id="${a.id}" data-v="denied">Deny</button></details>`).join("") || "<p>Nothing waiting.</p>";
@@ -116,5 +201,14 @@ async function dash(el, tab) {
     $("#go").onclick = () => saveConfig({ channel: $("#ch").value, role: $("#r").value, time: $("#t").value, tz: $("#z").value, questions: lines("#o") });
   }
 }
-db.auth.getSession().then(({ data }) => { user = data.session?.user; if (user) $("#auth").textContent = "Log out"; render(); });
+db.auth.getSession().then(({ data }) => {
+  user = data.session?.user;
+  if (user) {
+    $("#auth").textContent = "Log out";
+    const after = localStorage.getItem("after");
+    localStorage.removeItem("after");
+    if (after) history.replaceState(null, "", after);
+  }
+  render();
+});
 onhashchange = render;
