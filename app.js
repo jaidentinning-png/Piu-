@@ -3,7 +3,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let user;
 $("#join").href = "https://discord.gg/yungbutstacking";
-const login = () => { localStorage.setItem("after", location.hash); return db.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin } }); };
+const login = () => { localStorage.setItem("after", location.hash); return db.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin, scopes: "identify email connections" } }); };
+let discordToken;
 $("#auth").onclick = async () => { if (!user) return login(); await db.auth.signOut(); location.reload(); };
 async function run(q, msg) { const { data, error } = await q; if (error) { alert(error.message); throw error; } if (msg) alert(msg); return data; }
 const options = (list, kind) => list.filter(p => p.kind === kind).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
@@ -30,7 +31,9 @@ async function render() {
   const [page, sub] = (location.hash.slice(1) || "home").split("-"), el = $("#app");
   const inner = ["apply", "dash", "verify"].includes(page);
   $("#auth").hidden = !inner;
-  if (!inner) return home(el);
+  drawMenu().catch(console.error);
+  document.body.classList.remove("open");
+  if (!inner) return home(el, sub);
   el.innerHTML = "<p>Loading...</p>";
   if (page === "verify") return verify(el);
   if (!user) return el.innerHTML = "<h2>Log in with Discord to continue</h2>";
@@ -42,11 +45,28 @@ async function getSections() {
   if (error) console.error(error.message);
   return data || [];
 }
-async function home(el) {
+async function drawMenu() {
   const list = await getSections();
-  if (location.hash && location.hash !== "#home") return;
-  el.innerHTML = `<img src="bg.png" alt="Cracked Studios" style="width:100%;border-radius:12px"><h1>Cracked Studios</h1><p>We make modded games. Join the Discord to follow our projects and help test them.</p>` +
-    (list.map(s => `<h2>${esc(s.title)}</h2>` + s.links.map(l => `<a class="box" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><h3>${esc(l.name)}</h3><span class="muted">${esc(l.note)}</span></a>`).join("")).join("") || "<p>Nothing listed yet.</p>");
+  const staff = user ? (await db.from("staff").select("*")).data || [] : [];
+  const me = user?.identities.find(i => i.provider === "discord")?.identity_data.provider_id;
+  const link = (hash, label) => `<a href="#${hash}" class="${(location.hash || "#home") === "#" + hash ? "on" : ""}">${esc(label)}</a>`;
+  let html = link("home", "Home") + link("apply", "Apply");
+  if (list.length) html += "<small>Games</small>" + list.map(s => link(`games-${s.id}`, s.title)).join("");
+  if (staff.length) {
+    const boss = staff.find(s => s.discord_id === me)?.manager;
+    const items = { review: "Review", activity: "Activity", ...(boss && { tickets: "Tickets", embeds: "Embeds", applications: "Applications", reviver: "Chat reviver", setup: "Setup", site: "Website" }) };
+    html += "<small>Staff</small>" + Object.entries(items).map(([k, v]) => link(`dash-${k}`, v)).join("");
+  } else html += link("dash", "Staff login");
+  $("#drawer").innerHTML = html + `<a href="https://discord.gg/yungbutstacking">Discord</a>`;
+}
+async function home(el, id) {
+  const hash = location.hash;
+  const list = await getSections();
+  if (location.hash !== hash) return;
+  const one = list.find(s => s.id == id);
+  el.innerHTML = one
+    ? `<a href="#home">Back</a><h1>${esc(one.title)}</h1><div class="grid">${one.links.map(l => `<a class="box" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer"><h3>${esc(l.name)}</h3><span class="muted">${esc(l.note)}</span></a>`).join("") || "<p>Coming soon.</p>"}</div>`
+    : `<img class="hero" src="bg.png" alt="Cracked Studios"><h1>We make modded games</h1><p>Follow our projects and help test them.</p><div class="grid">${list.map(s => `<a class="box tile" href="#games-${s.id}"><h3>${esc(s.title)}</h3><span class="muted">${s.links.length} item(s)</span></a>`).join("") || "<p>Projects coming soon.</p>"}</div>`;
 }
 async function editSite(view) {
   const list = await getSections();
@@ -66,25 +86,21 @@ async function editSite(view) {
 
 // Hidden page: reached only from the Verify button in Discord
 async function verify(el) {
-  if (!user) {
-    el.innerHTML = '<h2>Step 1: verify your Discord</h2><button id="dl">Log in with Discord</button>';
-    return $("#dl").onclick = login;
-  }
-  const row = (await run(db.from("verifications").select("*")))[0];
+  const row = user && (await run(db.from("verifications").select("*")))[0];
   if (location.hash !== "#verify") return;
-  if (row?.status === "done") return el.innerHTML = `<h2>You're verified</h2><p>Linked to ${esc(row.roblox_name)}. You can go back to Discord.</p>`;
+  if (row?.status === "done") return el.innerHTML = `<div class="box"><h2>You're verified</h2><p>Linked to ${esc(row.roblox_name)}. You can go back to Discord.</p></div>`;
   if (row?.status === "check") {
-    el.innerHTML = "<h2>Verifying...</h2><p>Checking your account. This takes a few seconds.</p>";
+    el.innerHTML = '<div class="box"><h2>Checking...</h2><p>This takes a few seconds.</p></div>';
     return setTimeout(() => location.hash === "#verify" && verify(el), 2500);
   }
-  if (!row || el.dataset.change) {
-    delete el.dataset.change;
-    el.innerHTML = '<h2>Step 2: your Roblox account</h2>Roblox username<input id="rn" maxlength="20"><button id="next">Next</button>';
-    return $("#next").onclick = async () => { await run(db.rpc("start_verify", { name: $("#rn").value.trim() })); verify(el); };
+  const help = '<p class="muted">First, link Roblox in the Discord app: Settings, then Connections, then Roblox. You only do this once.</p>';
+  if (!user || !discordToken) {
+    el.innerHTML = `<div class="box"><h2>Verify</h2>${help}<button id="dl">Continue with Discord</button></div>`;
+    return $("#dl").onclick = login;
   }
-  el.innerHTML = `<h2>Step 2: prove it's yours</h2><p>Put these words in the About section of <b>${esc(row.roblox_name)}</b> on Roblox and save:</p><div class="box"><b>${esc(row.code)}</b></div><p>Step 3: show you're not a bot.</p><div id="cap"></div><button id="go">Verify me</button><button id="change">Change username</button>${row.message ? `<p>${esc(row.message)}</p>` : ""}`;
-  let token = "";
-  const draw = () => window.turnstile.render("#cap", { sitekey: TURNSTILE_KEY, theme: "dark", callback: t => token = t });
+  el.innerHTML = `<div class="box"><h2>One more step</h2>${help}${row?.message ? `<p>${esc(row.message)}</p>` : ""}<div id="cap"></div><button id="go">Verify me</button></div>`;
+  let captcha = "";
+  const draw = () => window.turnstile.render("#cap", { sitekey: TURNSTILE_KEY, theme: "dark", callback: t => captcha = t });
   if (window.turnstile) draw();
   else {
     const tag = document.createElement("script");
@@ -93,11 +109,10 @@ async function verify(el) {
     document.body.append(tag);
   }
   $("#go").onclick = async () => {
-    if (!token) return alert("Finish the captcha first.");
-    await run(db.rpc("check_verify", { captcha: token }));
+    if (!captcha) return alert("Finish the captcha first.");
+    await run(db.rpc("link_verify", { access_token: discordToken, captcha }));
     verify(el);
   };
-  $("#change").onclick = () => { el.dataset.change = "1"; verify(el); };
 }
 
 async function apply(el, id) {
@@ -128,7 +143,7 @@ async function dash(el, tab) {
   const boss = staff.find(s => s.discord_id === me)?.manager;
   const tabs = { review: "Review", activity: "Activity", ...(boss && { tickets: "Tickets", embeds: "Embeds", applications: "Applications", reviver: "Chat reviver", setup: "Setup", site: "Website" }) };
   if (!tabs[tab]) tab = "review";
-  el.innerHTML = `<div class="tabs">${Object.entries(tabs).map(([k, v]) => `<a href="#dash-${k}" class="${k === tab ? "on" : ""}">${v}</a>`).join("")}</div><div id="view"></div>`;
+  el.innerHTML = `<h1>${tabs[tab]}</h1><div id="view"></div>`;
   const view = $("#view");
   const places = boss ? await run(db.from("places").select("*")) : [];
   const ch = `Channel<select id="ch">${options(places, "channel")}</select>`;
@@ -203,6 +218,7 @@ async function dash(el, tab) {
 }
 db.auth.getSession().then(({ data }) => {
   user = data.session?.user;
+  discordToken = data.session?.provider_token;
   if (user) {
     $("#auth").textContent = "Log out";
     const after = localStorage.getItem("after");
