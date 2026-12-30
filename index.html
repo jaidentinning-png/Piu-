@@ -1,19 +1,34 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cracked Studios</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap">
 <style>
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:#0b0612;color:#f4eeff;font:16px/1.6 system-ui,sans-serif}
+body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#2a0f4d,#0b0612 70%) fixed #0b0612;color:#f4eeff;font:16px/1.6 Sora,system-ui,sans-serif}
 a{color:#b57bff;text-decoration:none}
-header{display:flex;flex-wrap:wrap;align-items:center;gap:18px;padding:14px 5vw;border-bottom:1px solid #2c1d42}
-header b{margin-right:auto;font-size:20px}header a{color:#f4eeff;font-weight:600}
-main{max-width:720px;margin:auto;padding:28px 6vw}h1{font-size:44px;margin:0}
-button{font:600 15px system-ui,sans-serif;border:0;border-radius:8px;padding:11px 18px;margin:4px;background:#b57bff;color:#12041f;cursor:pointer}
-input,textarea,select{display:block;width:100%;font:16px system-ui,sans-serif;background:#160c24;color:inherit;border:1px solid #3a2755;border-radius:8px;padding:11px;margin:6px 0 14px}
+header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:12px 5vw;background:#0b0612e6;border-bottom:1px solid #2c1d42}
+header b{font-weight:800;font-size:18px}
+#drawer{position:fixed;z-index:5;top:0;bottom:0;right:0;width:min(300px,82vw);overflow-y:auto;padding:20px;background:#130a21;border-left:1px solid #3a2755;transform:translateX(100%);transition:transform .2s}
+.open #drawer{transform:none}
+#shade{position:fixed;inset:0;z-index:4;background:#000a}body:not(.open) #shade{display:none}
+#drawer a{display:block;padding:12px 14px;border-radius:12px;color:#f4eeff;font-weight:600}
+#drawer a.on{background:#b57bff;color:#12041f}#drawer small{display:block;padding:18px 14px 4px;color:#a995c4}
+main{max-width:860px;margin:auto;padding:24px 6vw 40px}h1{font-size:clamp(28px,7vw,44px);line-height:1.15;margin:16px 0}
+.hero{width:100%;border-radius:20px;border:1px solid #3a2755}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:14px}
+.tile{min-height:110px}
+button{font:600 15px Sora,system-ui,sans-serif;border:0;border-radius:30px;padding:12px 22px;margin:4px;background:#b57bff;color:#12041f;cursor:pointer}
+input,textarea,select{display:block;width:100%;font:16px Sora,system-ui,sans-serif;background:#160c24;color:inherit;border:1px solid #3a2755;border-radius:12px;padding:12px;margin:6px 0 14px}
 textarea{min-height:100px}p{overflow-wrap:anywhere}#app p{white-space:pre-wrap}
-footer{text-align:center;padding:30px 6vw;color:#a995c4;font-size:14px}
+footer{text-align:center;padding:30px 6vw;color:#a995c4;font-size:13px}
 </style></head><body>
-<header><b>Cracked Studios</b><a href="#home">Games</a><a href="#apply">Apply</a><a href="#dash">Staff</a><a id="join" href="https://discord.gg/yungbutstacking">Discord</a></header>
+<header><b>Cracked Studios</b><button id="menu">Menu</button></header>
+<div id="shade"></div><nav id="drawer"></nav><a id="join" hidden></a>
 <main id="app"></main>
 <div style="text-align:center"><button id="auth" hidden>Log in with Discord</button></div>
-<footer>Cracked Studios. Our projects are not affiliated with or endorsed by the makers of the games we mod.</footer>
+<footer>Our projects are not affiliated with or endorsed by the makers of the games we mod.</footer>
+<script>
+document.getElementById("menu").onclick = () => document.body.classList.toggle("open");
+document.getElementById("shade").onclick = () => document.body.classList.remove("open");
+document.getElementById("drawer").onclick = e => { if (e.target.tagName === "A") document.body.classList.remove("open"); };
+</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
 </body></html>
