@@ -3,8 +3,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 let user;
 $("#join").href = "https://discord.gg/yungbutstacking";
-const login = () => { localStorage.setItem("after", location.hash); return db.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin, scopes: "identify email connections" } }); };
-let discordToken;
+const login = () => { localStorage.setItem("after", location.hash); return db.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: location.origin } }); };
 $("#auth").onclick = async () => { if (!user) return login(); await db.auth.signOut(); location.reload(); };
 async function run(q, msg) { const { data, error } = await q; if (error) { alert(error.message); throw error; } if (msg) alert(msg); return data; }
 const options = (list, kind) => list.filter(p => p.kind === kind).map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
@@ -85,34 +84,33 @@ async function editSite(view) {
 }
 
 // Hidden page: reached only from the Verify button in Discord
+let robloxCode;
+function robloxLogin() {
+  const state = crypto.randomUUID();
+  sessionStorage.setItem("rbxState", state);
+  location.href = "https://apis.roblox.com/oauth/v1/authorize?" + new URLSearchParams({ client_id: ROBLOX_CLIENT_ID, redirect_uri: location.origin + "/", scope: "openid profile", response_type: "code", state });
+}
 async function verify(el) {
-  const row = user && (await run(db.from("verifications").select("*")))[0];
+  if (!user) {
+    el.innerHTML = '<div class="box"><h2>Step 1 of 2</h2><button id="dl">Continue with Discord</button></div>';
+    return $("#dl").onclick = login;
+  }
+  const row = (await run(db.from("verifications").select("*")))[0];
   if (location.hash !== "#verify") return;
   if (row?.status === "done") return el.innerHTML = `<div class="box"><h2>You're verified</h2><p>Linked to ${esc(row.roblox_name)}. You can go back to Discord.</p></div>`;
   if (row?.status === "check") {
     el.innerHTML = '<div class="box"><h2>Checking...</h2><p>This takes a few seconds.</p></div>';
     return setTimeout(() => location.hash === "#verify" && verify(el), 2500);
   }
-  const help = '<p class="muted">First, link Roblox in the Discord app: Settings, then Connections, then Roblox. You only do this once.</p>';
-  if (!user || !discordToken) {
-    el.innerHTML = `<div class="box"><h2>Verify</h2>${help}<button id="dl">Continue with Discord</button></div>`;
-    return $("#dl").onclick = login;
+  const error = row?.message ? `<p>${esc(row.message)}</p>` : "";
+  if (!robloxCode) {
+    el.innerHTML = `<div class="box"><h2>Step 2 of 2</h2>${error}<button id="rbx">Continue with Roblox</button></div>`;
+    return $("#rbx").onclick = robloxLogin;
   }
-  el.innerHTML = `<div class="box"><h2>One more step</h2>${help}${row?.message ? `<p>${esc(row.message)}</p>` : ""}<div id="cap"></div><button id="go">Verify me</button></div>`;
-  let captcha = "";
-  const draw = () => window.turnstile.render("#cap", { sitekey: TURNSTILE_KEY, theme: "dark", callback: t => captcha = t });
-  if (window.turnstile) draw();
-  else {
-    const tag = document.createElement("script");
-    tag.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    tag.onload = draw;
-    document.body.append(tag);
-  }
-  $("#go").onclick = async () => {
-    if (!captcha) return alert("Finish the captcha first.");
-    await run(db.rpc("link_verify", { access_token: discordToken, captcha }));
-    verify(el);
-  };
+  const code = robloxCode;
+  robloxCode = null;
+  await run(db.rpc("link_verify", { access_token: code, captcha: "" }));
+  verify(el);
 }
 
 async function apply(el, id) {
@@ -218,7 +216,12 @@ async function dash(el, tab) {
 }
 db.auth.getSession().then(({ data }) => {
   user = data.session?.user;
-  discordToken = data.session?.provider_token;
+  const query = new URLSearchParams(location.search);
+  if (query.has("state") && query.get("state") === sessionStorage.getItem("rbxState")) {
+    robloxCode = query.get("code");
+    sessionStorage.removeItem("rbxState");
+    history.replaceState(null, "", "/#verify");
+  }
   if (user) {
     $("#auth").textContent = "Log out";
     const after = localStorage.getItem("after");
